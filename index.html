@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kimetsu no Yaiba — Demon Slayer Corps</title>
+  <style>
+/* =====================================================
+   DEMON SLAYER — KIMETSU NO YAIBA
+   Color palette extracted from reference image:
+   - Deep black/space:  #050810, #080d18
+   - Electric blue:     #00b4ff, #1e90ff, #4dd9ff
+   - Fire orange-red:   #ff4500, #ff6a00, #ff8c00
+   - Golden ember:      #ffb347, #ffd700
+   - Forest teal dark:  #0d2b3e, #0a1628
+   - Moonlight silver:  #e0f0ff, #b8d4f0
+   ===================================================== */
+
+/* === CSS VARIABLES === */
+:root {
+  --dark-1:     #050810;
+  --dark-2:     #080d18;
+  --dark-3:     #0d1525;
+  --teal-deep:  #0a1e30;
+  --teal-mid:   #0d2b3e;
+
+  --blue:       #00b4ff;
+  --blue-light: #4dd9ff;
+  --blue-dark:  #0066cc;
+  --blue-glow:  rgba(0, 180, 255, 0.4);
+
+  --fire:       #ff4500;
+  --fire-mid:   #ff6a00;
+  --fire-light: #ff8c00;
+  --fire-dark:  #cc3300;
+
+  --ember:      #ff9500;
+  --ember-light:#ffb347;
+  --ember-dark: #cc7700;
+
+  --gold:       #ffd700;
+  --gold-light: #ffe566;
+
+  --thunder:    #f5c842;
+  --beast:      #7ec8a0;
+
+  --moonlight:  #e0f0ff;
+  --silver:     #b8d4f0;
+  --muted:      rgba(224,240,255,0.5);
+
+  --glass:      rgba(13, 27, 42, 0.7);
+  --glass-border: rgba(0,180,255,0.15);
+
+  --font-display: 'Cinzel Decorative', serif;
+  --font-title:   'Cinzel', serif;
+  --font-jp:      'Noto Serif JP', serif;
+  --font-body:    'Rajdhani', sans-serif;
+
+  --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --glow-transition: 0.6s ease;
+}
+
+/* === RESET & BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--dark-1);
+  color: var(--moonlight);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+img { max-width: 100%; display: block; }
+
+/* === CUSTOM CURSOR === */
+#cursor-glow {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,180,255,0.8) 0%, rgba(0,180,255,0) 70%);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, opacity 0.3s;
+  mix-blend-mode: screen;
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--dark-1); }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+/* =====================================================
+   LOADING SCREEN
+   ===================================================== */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--dark-1);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#loader.hidden { opacity: 0; visibility: hidden; }
+
+.loader-inner { text-align: center; }
+
+.loader-symbol {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 2rem;
+}
+
+.breath-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  animation: breathPulse 2s ease-in-out infinite;
+}
+
+.breath-ring.r1 {
+  border-color: var(--blue);
+  box-shadow: 0 0 20px var(--blue-glow);
+  animation-delay: 0s;
+}
+.breath-ring.r2 {
+  inset: 10px;
+  border-color: var(--fire-mid);
+  box-shadow: 0 0 15px rgba(255,106,0,0.4);
+  animation-delay: 0.4s;
+  animation-direction: reverse;
+}
+.breath-ring.r3 {
+  inset: 22px;
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(255,215,0,0.4);
+  animation-delay: 0.8s;
+}
+
+.loader-kanji {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--blue), var(--fire));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.loader-text {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  animation: fadeGlow 1.5s ease-in-out infinite alternate;
+}
+
+.loader-bar {
+  width: 200px;
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 1px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.loader-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--blue), var(--fire));
+  border-radius: 1px;
+  animation: loadFill 2s ease forwards;
+}
+
+/* =====================================================
+   NAVIGATION
+   ===================================================== */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 4rem;
+  background: transparent;
+  transition: background 0.5s ease, padding 0.4s ease, backdrop-filter 0.5s ease;
+}
+
+#navbar.scrolled {
+  background: rgba(5,8,16,0.92);
+  backdrop-filter: blur(20px);
+  padding: 0.8rem 4rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.nav-logo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.logo-jp {
+  font-family: var(--font-jp);
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--blue), var(--fire-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-en {
+  font-family: var(--font-title);
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.nav-links a {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--silver);
+  transition: color var(--transition);
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--blue);
+  transition: width var(--transition);
+  box-shadow: 0 0 8px var(--blue);
+}
+
+.nav-links a:hover { color: var(--blue-light); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--moonlight);
+  border-radius: 1px;
+  transition: var(--transition);
+}
+
+/* =====================================================
+   HERO SECTION
+   ===================================================== */
+#hero {
+  position: relative;
+  height: 100vh;
+  min-height: 700px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#particleCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero-bg-parallax {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse at 30% 70%, rgba(255,69,0,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 30%, rgba(0,180,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(13,27,62,0.5) 0%, var(--dark-1) 80%);
+  z-index: 0;
+}
+
+.ember-container {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ember {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: emberRise linear infinite;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 0 2rem;
+  max-width: 900px;
+}
+
+.hero-badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--blue-light);
+  margin-bottom: 1.5rem;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid rgba(0,180,255,0.3);
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  line-height: 0.95;
+  font-weight: 900;
+  margin-bottom: 1.8rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.title-line {
+  display: block;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px currentColor);
+}
+
+.fire-text {
+  background-image: linear-gradient(135deg, var(--fire-light) 0%, var(--fire) 40%, #cc1100 100%);
+  text-shadow: none;
+  animation: fireFlicker 3s ease-in-out infinite;
+}
+
+.water-text {
+  background-image: linear-gradient(135deg, var(--blue-light) 0%, var(--blue) 50%, var(--blue-dark) 100%);
+  animation: waterFlow 4s ease-in-out infinite;
+}
+
+.hero-sub {
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  color: var(--silver);
+  line-height: 1.8;
+  margin-bottom: 3rem;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 2.2rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--dark-1);
+  background: linear-gradient(135deg, var(--blue-light), var(--blue));
+  border: none;
+  border-radius: 3px;
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+  cursor: none;
+}
+
+.btn-primary svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--transition);
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px var(--blue-glow), 0 8px 32px rgba(0,0,0,0.3); }
+.btn-primary:hover svg { transform: translateX(4px); }
+
+.btn-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+}
+
+.btn-primary:hover .btn-glow { transform: translateX(100%); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.9rem 2.2rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--moonlight);
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 3px;
+  transition: border-color var(--transition), color var(--transition), box-shadow var(--transition);
+  cursor: none;
+}
+
+.btn-ghost:hover {
+  border-color: var(--fire-mid);
+  color: var(--ember-light);
+  box-shadow: 0 0 20px rgba(255,106,0,0.2);
+}
+
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  z-index: 10;
+  animation: fadeInUp 2s ease 3s both;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--blue), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* =====================================================
+   SECTIONS SHARED STYLES
+   ===================================================== */
+section {
+  padding: 8rem 4rem;
+  position: relative;
+}
+
+section:nth-child(even) {
+  background: linear-gradient(180deg, var(--dark-1) 0%, var(--dark-3) 50%, var(--dark-1) 100%);
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 5rem;
+}
+
+.section-tag {
+  display: inline-block;
+  font-family: var(--font-jp);
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  color: var(--blue);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+  opacity: 0.8;
+}
+
+.section-header h2 {
+  font-family: var(--font-title);
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--moonlight), var(--silver));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.section-header p {
+  color: var(--muted);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* =====================================================
+   REVEAL ANIMATIONS
+   ===================================================== */
+.reveal-up, .reveal-left, .reveal-right {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal-left { transform: translateX(-50px); }
+.reveal-right { transform: translateX(50px); }
+
+.reveal-up.visible, .reveal-left.visible, .reveal-right.visible {
+  opacity: 1;
+  transform: translate(0);
+}
+
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+
+/* =====================================================
+   CHARACTER CARDS
+   ===================================================== */
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.char-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  transition: transform var(--transition), box-shadow var(--transition);
+  cursor: none;
+}
+
+.char-card:hover { transform: translateY(-8px); }
+
+.char-card[data-element="water"]:hover { box-shadow: 0 20px 60px rgba(0,180,255,0.25), 0 0 40px rgba(0,180,255,0.1); }
+.char-card[data-element="fire"]:hover  { box-shadow: 0 20px 60px rgba(255,69,0,0.25), 0 0 40px rgba(255,69,0,0.1); }
+.char-card[data-element="thunder"]:hover { box-shadow: 0 20px 60px rgba(245,200,66,0.25), 0 0 40px rgba(245,200,66,0.1); }
+.char-card[data-element="beast"]:hover { box-shadow: 0 20px 60px rgba(126,200,160,0.25), 0 0 40px rgba(126,200,160,0.1); }
+
+.char-card-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(13,27,62,0.9) 0%, rgba(5,8,16,0.95) 100%);
+  z-index: 0;
+}
+
+.char-card[data-element="water"] .char-card-bg {
+  background: linear-gradient(135deg, rgba(0,80,140,0.3) 0%, rgba(5,8,16,0.95) 60%);
+}
+.char-card[data-element="fire"] .char-card-bg {
+  background: linear-gradient(135deg, rgba(140,30,0,0.3) 0%, rgba(5,8,16,0.95) 60%);
+}
+.char-card[data-element="thunder"] .char-card-bg {
+  background: linear-gradient(135deg, rgba(140,110,0,0.3) 0%, rgba(5,8,16,0.95) 60%);
+}
+.char-card[data-element="beast"] .char-card-bg {
+  background: linear-gradient(135deg, rgba(30,100,60,0.3) 0%, rgba(5,8,16,0.95) 60%);
+}
+
+.char-glow-ring {
+  position: absolute;
+  top: -30px; left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,180,255,0.15) 0%, transparent 70%);
+  z-index: 1;
+  transition: opacity var(--transition);
+}
+
+.char-card[data-element="fire"] .char-glow-ring { background: radial-gradient(circle, rgba(255,69,0,0.15) 0%, transparent 70%); }
+.char-card[data-element="thunder"] .char-glow-ring { background: radial-gradient(circle, rgba(245,200,66,0.15) 0%, transparent 70%); }
+.char-card[data-element="beast"] .char-glow-ring { background: radial-gradient(circle, rgba(126,200,160,0.15) 0%, transparent 70%); }
+.thunder-ring { background: radial-gradient(circle, rgba(245,200,66,0.2) 0%, transparent 70%) !important; }
+.beast-ring { background: radial-gradient(circle, rgba(126,200,160,0.2) 0%, transparent 70%) !important; }
+
+.char-avatar {
+  position: relative;
+  z-index: 2;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.char-avatar-art {
+  width: 120px;
+  height: 180px;
+  position: relative;
+}
+
+.char-silhouette { width: 100%; height: 100%; }
+.char-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 20px var(--blue-glow)); }
+.char-card[data-element="fire"] .char-svg { filter: drop-shadow(0 0 20px rgba(255,69,0,0.5)); }
+.char-card[data-element="thunder"] .char-svg { filter: drop-shadow(0 0 20px rgba(245,200,66,0.5)); }
+.char-card[data-element="beast"] .char-svg { filter: drop-shadow(0 0 20px rgba(126,200,160,0.4)); }
+
+.char-info {
+  position: relative;
+  z-index: 2;
+  padding: 1.5rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.char-rank {
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--blue-light);
+  margin-bottom: 0.4rem;
+}
+
+.char-card[data-element="fire"] .char-rank { color: var(--fire-light); }
+.char-card[data-element="thunder"] .char-rank { color: var(--thunder); }
+.char-card[data-element="beast"] .char-rank { color: var(--beast); }
+
+.char-name {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--moonlight);
+  margin-bottom: 0.3rem;
+}
+
+.char-style {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+.char-desc {
+  font-size: 0.88rem;
+  color: var(--silver);
+  line-height: 1.6;
+  margin-bottom: 1.2rem;
+}
+
+.char-stats { margin-bottom: 1rem; }
+
+.stat-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.stat-bar span { width: 60px; flex-shrink: 0; }
+
+.bar {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--blue), var(--blue-light));
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--blue-glow);
+  transition: width 1.5s cubic-bezier(0.23, 1, 0.32, 1) 0.5s;
+}
+
+.fill.fire-fill   { background: linear-gradient(90deg, var(--fire), var(--fire-light)); box-shadow: 0 0 8px rgba(255,69,0,0.4); }
+.fill.thunder-fill { background: linear-gradient(90deg, var(--thunder), #ffe088); box-shadow: 0 0 8px rgba(245,200,66,0.4); }
+.fill.beast-fill   { background: linear-gradient(90deg, var(--beast), #a8e0c0); box-shadow: 0 0 8px rgba(126,200,160,0.4); }
+
+.char-card.visible .fill { width: var(--w); }
+
+.char-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.water-badge   { background: rgba(0,180,255,0.15); color: var(--blue-light); border: 1px solid rgba(0,180,255,0.3); }
+.fire-badge    { background: rgba(255,69,0,0.15);  color: var(--fire-light);  border: 1px solid rgba(255,69,0,0.3); }
+.thunder-badge { background: rgba(245,200,66,0.15); color: var(--thunder); border: 1px solid rgba(245,200,66,0.3); }
+.beast-badge   { background: rgba(126,200,160,0.15); color: var(--beast); border: 1px solid rgba(126,200,160,0.3); }
+
+/* =====================================================
+   BREATHING STYLES
+   ===================================================== */
+#breathing {
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,180,255,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 50%, rgba(255,69,0,0.04) 0%, transparent 50%),
+    var(--dark-1);
+}
+
+.breathing-gallery {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.breath-card {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  padding: 2.5rem;
+  background: var(--glass);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  transition: transform var(--transition), border-color var(--transition);
+  cursor: none;
+}
+
+.breath-card:hover { transform: scale(1.01); }
+.breath-card[data-breath="water"]:hover  { border-color: rgba(0,180,255,0.4); box-shadow: 0 0 40px rgba(0,180,255,0.1); }
+.breath-card[data-breath="flame"]:hover  { border-color: rgba(255,69,0,0.4);  box-shadow: 0 0 40px rgba(255,69,0,0.1); }
+.breath-card[data-breath="thunder"]:hover { border-color: rgba(245,200,66,0.4); box-shadow: 0 0 40px rgba(245,200,66,0.1); }
+.breath-card[data-breath="sun"]:hover    { border-color: rgba(255,215,0,0.4); box-shadow: 0 0 40px rgba(255,215,0,0.1); }
+
+.breath-orb { display: flex; align-items: center; justify-content: center; }
+
+.orb-inner {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 2.5rem;
+  font-weight: 700;
+  animation: orbFloat 4s ease-in-out infinite;
+}
+
+.water-orb  { background: radial-gradient(circle at 35% 35%, rgba(77,217,255,0.6), rgba(0,100,200,0.8)); box-shadow: 0 0 40px rgba(0,180,255,0.5), inset 0 0 30px rgba(0,180,255,0.2); color: #fff; }
+.flame-orb  { background: radial-gradient(circle at 35% 35%, rgba(255,140,0,0.7), rgba(200,40,0,0.9)); box-shadow: 0 0 40px rgba(255,100,0,0.5), inset 0 0 30px rgba(255,80,0,0.2); color: #fff; animation-delay: 0.5s; }
+.thunder-orb { background: radial-gradient(circle at 35% 35%, rgba(255,230,100,0.7), rgba(200,160,0,0.9)); box-shadow: 0 0 40px rgba(245,200,66,0.5), inset 0 0 30px rgba(245,200,66,0.2); color: #fff; animation-delay: 1s; }
+.sun-orb    { background: radial-gradient(circle at 35% 35%, rgba(255,220,100,0.7), rgba(220,140,0,0.9)); box-shadow: 0 0 50px rgba(255,215,0,0.6), inset 0 0 30px rgba(255,215,0,0.2); color: #fff; animation-delay: 1.5s; }
+
+.orb-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  animation: orbRingSpin 8s linear infinite;
+}
+
+.breath-info h3 {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--moonlight);
+  margin-bottom: 0.3rem;
+}
+
+.breath-forms {
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  color: var(--blue-light);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.breath-card[data-breath="flame"] .breath-forms  { color: var(--fire-light); }
+.breath-card[data-breath="thunder"] .breath-forms { color: var(--thunder); }
+.breath-card[data-breath="sun"] .breath-forms    { color: var(--gold-light); }
+
+.breath-info p {
+  color: var(--silver);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.form-list { display: flex; flex-direction: column; gap: 0.3rem; }
+
+.form-list li {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding-left: 1rem;
+  position: relative;
+}
+
+.form-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--blue);
+}
+
+.breath-card[data-breath="flame"] .form-list li::before  { color: var(--fire-light); }
+.breath-card[data-breath="thunder"] .form-list li::before { color: var(--thunder); }
+.breath-card[data-breath="sun"] .form-list li::before    { color: var(--gold); }
+
+/* =====================================================
+   HASHIRA SECTION
+   ===================================================== */
+#hashira {
+  background:
+    linear-gradient(180deg, var(--dark-1) 0%, var(--teal-mid) 50%, var(--dark-1) 100%);
+}
+
+.hashira-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hashira-card {
+  position: relative;
+  text-align: center;
+  padding: 2rem 1rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  backdrop-filter: blur(16px);
+  transition: transform var(--transition), border-color var(--transition);
+  overflow: hidden;
+  cursor: none;
+}
+
+.hashira-card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.2); }
+.hashira-card:hover .hashira-glow { opacity: 1; }
+
+.hashira-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-jp);
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 auto 1.2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.flame-icon  { background: radial-gradient(circle, rgba(255,100,0,0.8), rgba(180,30,0,0.9)); box-shadow: 0 0 30px rgba(255,80,0,0.4); }
+.water-icon  { background: radial-gradient(circle, rgba(0,180,255,0.8), rgba(0,80,180,0.9)); box-shadow: 0 0 30px rgba(0,180,255,0.4); }
+.wind-icon   { background: radial-gradient(circle, rgba(180,220,180,0.8), rgba(80,150,80,0.9)); box-shadow: 0 0 30px rgba(150,220,150,0.3); }
+.stone-icon  { background: radial-gradient(circle, rgba(150,130,100,0.8), rgba(80,60,40,0.9)); box-shadow: 0 0 30px rgba(150,130,100,0.3); }
+.mist-icon   { background: radial-gradient(circle, rgba(180,220,240,0.8), rgba(80,140,180,0.9)); box-shadow: 0 0 30px rgba(160,210,240,0.4); }
+.thunder-icon { background: radial-gradient(circle, rgba(245,200,66,0.8), rgba(180,140,0,0.9)); box-shadow: 0 0 30px rgba(245,200,66,0.4); }
+.love-icon   { background: radial-gradient(circle, rgba(255,160,180,0.8), rgba(200,80,120,0.9)); box-shadow: 0 0 30px rgba(255,120,160,0.4); }
+.serpent-icon { background: radial-gradient(circle, rgba(140,220,180,0.8), rgba(60,140,100,0.9)); box-shadow: 0 0 30px rgba(100,200,150,0.4); }
+.insect-icon  { background: radial-gradient(circle, rgba(200,180,255,0.8), rgba(100,80,200,0.9)); box-shadow: 0 0 30px rgba(180,160,255,0.4); }
+
+.hashira-card h4 {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--moonlight);
+  margin-bottom: 0.4rem;
+}
+
+.hashira-card p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.hashira-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0,180,255,0.05) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* =====================================================
+   TIMELINE
+   ===================================================== */
+#timeline {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,69,0,0.05) 0%, transparent 50%),
+    var(--dark-1);
+}
+
+.timeline-track {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  padding: 0 0 2rem;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 50%;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--blue), var(--fire), var(--gold), transparent);
+  transform: translateX(-50%);
+  opacity: 0.4;
+}
+
+.timeline-event {
+  display: grid;
+  grid-template-columns: 1fr 30px 1fr;
+  gap: 0;
+  align-items: start;
+  margin-bottom: 4rem;
+  position: relative;
+}
+
+.timeline-event:nth-child(odd) .event-dot { grid-column: 2; grid-row: 1; }
+.timeline-event:nth-child(odd) .event-content { grid-column: 1; grid-row: 1; text-align: right; padding-right: 3rem; }
+.timeline-event:nth-child(even) .event-dot { grid-column: 2; grid-row: 1; }
+.timeline-event:nth-child(even) .event-content { grid-column: 3; grid-row: 1; text-align: left; padding-left: 3rem; }
+
+.event-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  justify-self: center;
+  margin-top: 1.2rem;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.event-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+.fire-dot  { background: var(--fire); box-shadow: 0 0 15px rgba(255,69,0,0.7); }
+.water-dot { background: var(--blue); box-shadow: 0 0 15px var(--blue-glow); }
+.flame-dot { background: var(--fire-light); box-shadow: 0 0 15px rgba(255,140,0,0.7); }
+.ember-dot { background: var(--ember-light); box-shadow: 0 0 15px rgba(255,179,71,0.7); }
+.sun-dot   { background: var(--gold); box-shadow: 0 0 15px rgba(255,215,0,0.7); }
+
+.fire-dot::after  { background: var(--fire); }
+.water-dot::after { background: var(--blue); }
+.flame-dot::after { background: var(--fire-light); }
+.ember-dot::after { background: var(--ember-light); }
+.sun-dot::after   { background: var(--gold); }
+
+.event-content {
+  padding-top: 0.6rem;
+}
+
+.event-arc {
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 0.4rem;
+}
+
+.event-content h4 {
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--moonlight);
+  margin-bottom: 0.6rem;
+}
+
+.event-content p {
+  font-size: 0.88rem;
+  color: var(--silver);
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+}
+
+.event-tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.7rem;
+  border-radius: 2px;
+  background: rgba(0,180,255,0.1);
+  color: var(--blue-light);
+  border: 1px solid rgba(0,180,255,0.2);
+}
+
+/* =====================================================
+   STATS SECTION
+   ===================================================== */
+#stats {
+  background: linear-gradient(135deg, var(--dark-2), var(--dark-3));
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto 6rem;
+}
+
+.stat-card {
+  position: relative;
+  padding: 2.5rem 2rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  backdrop-filter: blur(16px);
+  text-align: center;
+  overflow: hidden;
+  transition: transform var(--transition);
+  cursor: none;
+}
+
+.stat-card:hover { transform: translateY(-4px); }
+
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--blue-light), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.stat-unit {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--moonlight);
+  margin-bottom: 0.8rem;
+  font-weight: 600;
+}
+
+.stat-card p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stat-orb {
+  position: absolute;
+  bottom: -30px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  opacity: 0.1;
+}
+
+.fire-orb-s  { background: var(--fire); }
+.water-orb-s { background: var(--blue); }
+.ember-orb-s { background: var(--ember); }
+.moon-orb-s  { background: var(--moonlight); }
+
+.power-chart {
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.power-chart h3 {
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  color: var(--moonlight);
+  margin-bottom: 2rem;
+}
+
+.radar-container { width: 100%; max-width: 300px; margin: 0 auto; }
+
+.radar-svg { width: 100%; height: auto; }
+
+.radar-data {
+  animation: radarPulse 4s ease-in-out infinite;
+}
+
+/* =====================================================
+   GALLERY
+   ===================================================== */
+#gallery {
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(255,69,0,0.05) 0%, transparent 40%),
+    radial-gradient(ellipse at 20% 80%, rgba(0,180,255,0.05) 0%, transparent 40%),
+    var(--dark-1);
+}
+
+.gallery-mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto;
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.gallery-item {
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  cursor: none;
+}
+
+.g-large { grid-column: span 2; grid-row: span 2; }
+.g-tall  { grid-row: span 2; }
+.g-wide  { grid-column: span 2; }
+
+.gallery-art {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  position: relative;
+  transition: transform 0.5s ease;
+  overflow: hidden;
+}
+
+.gallery-item:hover .gallery-art { transform: scale(1.05); }
+
+.art-1 { background: linear-gradient(135deg, #051428, #0d2b3e, #001a2e), radial-gradient(circle at 40% 60%, rgba(0,180,255,0.3), transparent 60%), radial-gradient(circle at 70% 30%, rgba(255,69,0,0.2), transparent 50%); min-height: 400px; }
+.art-2 { background: linear-gradient(135deg, #200510, #3d0d20, #1a0008), radial-gradient(circle at 50% 50%, rgba(255,69,0,0.4), transparent 60%); min-height: 400px; }
+.art-3 { background: linear-gradient(135deg, #0d1f1a, #1a3d30, #0a1f18), radial-gradient(circle at 60% 40%, rgba(126,200,160,0.3), transparent 60%); }
+.art-4 { background: linear-gradient(135deg, #1a1200, #3d2e00, #1a1500), radial-gradient(circle at 40% 60%, rgba(255,215,0,0.3), transparent 60%); }
+.art-5 { background: linear-gradient(135deg, #0a1228, #1a2050, #0d1535), radial-gradient(circle at 50% 50%, rgba(0,100,255,0.3), rgba(245,200,66,0.15), transparent 70%); }
+.art-6 { background: linear-gradient(135deg, #100010, #280028, #100014), radial-gradient(circle at 50% 50%, rgba(180,100,255,0.3), transparent 60%); }
+
+/* Add geometric art elements inside gallery */
+.art-1::before { content: ''; position: absolute; width: 180px; height: 180px; border: 2px solid rgba(0,180,255,0.3); border-radius: 50%; top: 50%; left: 40%; transform: translate(-50%,-50%); }
+.art-1::after  { content: '水'; position: absolute; font-family: var(--font-jp); font-size: 8rem; color: rgba(0,180,255,0.08); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.art-2::after  { content: '炎'; position: absolute; font-family: var(--font-jp); font-size: 8rem; color: rgba(255,69,0,0.1); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.art-3::after  { content: '獣'; position: absolute; font-family: var(--font-jp); font-size: 5rem; color: rgba(126,200,160,0.1); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.art-4::after  { content: '炎'; position: absolute; font-family: var(--font-jp); font-size: 5rem; color: rgba(255,215,0,0.12); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.art-5::after  { content: '雷'; position: absolute; font-family: var(--font-jp); font-size: 7rem; color: rgba(245,200,66,0.08); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.art-6::after  { content: '月'; position: absolute; font-family: var(--font-jp); font-size: 5rem; color: rgba(180,100,255,0.1); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(5,8,16,0.9) 0%, transparent 50%);
+  display: flex;
+  align-items: flex-end;
+  padding: 1.2rem;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gallery-item:hover .gallery-overlay { opacity: 1; }
+
+.gallery-overlay span {
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  color: var(--moonlight);
+  text-transform: uppercase;
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+footer {
+  position: relative;
+  padding: 6rem 4rem 2rem;
+  background: var(--dark-2);
+  border-top: 1px solid var(--glass-border);
+  overflow: hidden;
+}
+
+.footer-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.footer-kanji-bg {
+  font-family: var(--font-jp);
+  font-size: 20rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.015);
+  user-select: none;
+  letter-spacing: 0.1em;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4rem;
+  max-width: 1200px;
+  margin: 0 auto 4rem;
+  align-items: start;
+}
+
+.footer-logo { text-align: center; }
+
+.logo-mark {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--blue), var(--fire));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.footer-logo h3 {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--moonlight);
+  margin-bottom: 0.5rem;
+}
+
+.footer-logo p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.footer-col h5 {
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--moonlight);
+  margin-bottom: 1rem;
+}
+
+.footer-col ul { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.footer-col a {
+  font-size: 0.85rem;
+  color: var(--muted);
+  transition: color var(--transition);
+}
+
+.footer-col a:hover { color: var(--blue-light); }
+
+.footer-quote {
+  text-align: center;
+}
+
+blockquote {
+  font-family: var(--font-jp);
+  font-size: 1.1rem;
+  color: var(--silver);
+  line-height: 1.8;
+  font-style: italic;
+  position: relative;
+  padding: 1.5rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: var(--glass);
+}
+
+blockquote::before {
+  content: '"';
+  position: absolute;
+  top: -0.3rem;
+  left: 0.8rem;
+  font-size: 3rem;
+  color: var(--fire-mid);
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+
+cite {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: var(--fire-light);
+  margin-top: 0.8rem;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+.footer-bottom {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding-top: 2rem;
+  border-top: 1px solid var(--glass-border);
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* =====================================================
+   KEYFRAME ANIMATIONS
+   ===================================================== */
+@keyframes breathPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 0.4; }
+}
+
+@keyframes loadFill {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+@keyframes fadeGlow {
+  0% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+@keyframes emberRise {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-100vh) translateX(var(--drift, 20px)); opacity: 0; }
+}
+
+@keyframes fireFlicker {
+  0%, 100% { filter: drop-shadow(0 0 30px rgba(255,69,0,0.5)); }
+  33% { filter: drop-shadow(0 0 50px rgba(255,69,0,0.8)); }
+  66% { filter: drop-shadow(0 0 20px rgba(255,140,0,0.4)); }
+}
+
+@keyframes waterFlow {
+  0%, 100% { filter: drop-shadow(0 0 30px rgba(0,180,255,0.5)); }
+  50% { filter: drop-shadow(0 0 60px rgba(0,180,255,0.9)); }
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 1; height: 50px; }
+  50% { opacity: 0.3; height: 30px; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes orbRingSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1.5); opacity: 0.3; }
+  50% { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes radarPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 1024px) {
+  section { padding: 6rem 2.5rem; }
+  #navbar { padding: 1rem 2.5rem; }
+  #navbar.scrolled { padding: 0.7rem 2.5rem; }
+
+  .breath-card { grid-template-columns: 120px 1fr; gap: 1.5rem; }
+  .footer-content { grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .footer-quote { grid-column: span 2; }
+}
+
+@media (max-width: 768px) {
+  section { padding: 5rem 1.5rem; }
+
+  #navbar {
+    padding: 1rem 1.5rem;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 0; right: -100%;
+    height: 100vh;
+    width: 260px;
+    background: rgba(5,8,16,0.97);
+    backdrop-filter: blur(20px);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5rem;
+    transition: right var(--transition);
+    border-left: 1px solid var(--glass-border);
+  }
+
+  .nav-links.open { right: 0; }
+  .nav-toggle { display: flex; z-index: 10; }
+
+  .hero-title { font-size: clamp(3rem, 15vw, 5rem); }
+
+  .characters-grid { grid-template-columns: 1fr; }
+  .hashira-grid { grid-template-columns: repeat(3, 1fr); }
+
+  .breath-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .breath-orb { margin: 0 auto 1.5rem; }
+
+  .timeline-line { left: 20px; }
+  .timeline-event { grid-template-columns: 40px 1fr; }
+  .timeline-event:nth-child(odd) .event-content,
+  .timeline-event:nth-child(even) .event-content {
+    grid-column: 2;
+    text-align: left;
+    padding-left: 1rem;
+    padding-right: 0;
+  }
+  .event-dot { justify-self: start; margin-left: 4px; }
+
+  .gallery-mosaic { grid-template-columns: 1fr 1fr; }
+  .g-large { grid-column: span 2; grid-row: span 1; }
+  .g-tall  { grid-row: span 1; }
+  .g-wide  { grid-column: span 2; }
+
+  .footer-content { grid-template-columns: 1fr; gap: 2.5rem; text-align: center; }
+  .footer-links { justify-content: center; }
+  .footer-kanji-bg { font-size: 8rem; }
+
+  footer { padding: 4rem 1.5rem 2rem; }
+}
+
+@media (max-width: 480px) {
+  .hashira-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: 1fr; }
+  .gallery-mosaic { grid-template-columns: 1fr; }
+  .g-large, .g-wide { grid-column: span 1; }
+  .hero-cta { flex-direction: column; align-items: center; }
+}
+
+</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Noto+Serif+JP:wght@300;400;700&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-symbol">
+        <div class="breath-ring r1"></div>
+        <div class="breath-ring r2"></div>
+        <div class="breath-ring r3"></div>
+        <div class="loader-kanji">鬼滅</div>
+      </div>
+      <p class="loader-text">Total Concentration… Breathing</p>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ========== CURSOR ========== -->
+  <div id="cursor-glow"></div>
+
+  <!-- ========== NAV ========== -->
+  <nav id="navbar">
+    <div class="nav-logo">
+      <span class="logo-jp">鬼滅の刃</span>
+      <span class="logo-en">DEMON SLAYER</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#characters">Characters</a></li>
+      <li><a href="#breathing">Breathing</a></li>
+      <li><a href="#hashira">Hashira</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#stats">Stats</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+    </ul>
+    <div class="nav-toggle" id="navToggle">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section id="hero">
+    <canvas id="particleCanvas"></canvas>
+    <div class="hero-bg-parallax" id="heroBg"></div>
+    <div class="ember-container" id="emberContainer"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge reveal-up">— KIMETSU NO YAIBA —</div>
+      <h1 class="hero-title reveal-up delay-1">
+        <span class="title-line fire-text">DEMON</span>
+        <span class="title-line water-text">SLAYER</span>
+      </h1>
+      <p class="hero-sub reveal-up delay-2">
+        Become the blade that cuts through the darkness.<br/>
+        Master the Breathing Styles. Protect the innocent.
+      </p>
+      <div class="hero-cta reveal-up delay-3">
+        <a href="#characters" class="btn-primary">
+          <span class="btn-glow"></span>
+          <span class="btn-text">Explore the Corps</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#breathing" class="btn-ghost">Breathing Styles</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll-indicator">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ========== CHARACTERS ========== -->
+  <section id="characters">
+    <div class="section-header reveal-up">
+      <span class="section-tag">鬼殺隊</span>
+      <h2>Character Showcase</h2>
+      <p>The warriors who stand between humanity and extinction</p>
+    </div>
+
+    <div class="characters-grid">
+      <!-- Tanjiro -->
+      <div class="char-card reveal-up delay-1" data-element="water">
+        <div class="char-card-bg"></div>
+        <div class="char-glow-ring"></div>
+        <div class="char-avatar">
+          <div class="char-avatar-art tanjiro-art">
+            <div class="char-silhouette">
+              <svg viewBox="0 0 120 200" class="char-svg">
+                <ellipse cx="60" cy="35" rx="25" ry="30" fill="var(--fire)"/>
+                <rect x="30" y="60" width="60" height="90" rx="8" fill="var(--fire-dark)"/>
+                <rect x="10" y="65" width="20" height="70" rx="6" fill="var(--fire-dark)"/>
+                <rect x="90" y="65" width="20" height="70" rx="6" fill="var(--fire-dark)"/>
+                <rect x="35" y="150" width="20" height="50" rx="5" fill="var(--dark-2)"/>
+                <rect x="65" y="150" width="20" height="50" rx="5" fill="var(--dark-2)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="char-info">
+          <div class="char-rank">Demon Slayer</div>
+          <h3 class="char-name">Tanjiro Kamado</h3>
+          <p class="char-style">Water Breathing · Sun Breathing</p>
+          <p class="char-desc">The kind-hearted protagonist whose sense of smell rivals a demon's. Fights to restore his sister's humanity.</p>
+          <div class="char-stats">
+            <div class="stat-bar"><span>Strength</span><div class="bar"><div class="fill" style="--w:88%"></div></div></div>
+            <div class="stat-bar"><span>Speed</span><div class="bar"><div class="fill" style="--w:82%"></div></div></div>
+            <div class="stat-bar"><span>Stamina</span><div class="bar"><div class="fill" style="--w:95%"></div></div></div>
+          </div>
+          <div class="char-badge water-badge">Water & Sun</div>
+        </div>
+      </div>
+
+      <!-- Nezuko -->
+      <div class="char-card reveal-up delay-2" data-element="fire">
+        <div class="char-card-bg"></div>
+        <div class="char-glow-ring"></div>
+        <div class="char-avatar">
+          <div class="char-avatar-art nezuko-art">
+            <div class="char-silhouette">
+              <svg viewBox="0 0 120 200" class="char-svg">
+                <ellipse cx="60" cy="35" rx="22" ry="28" fill="var(--ember)"/>
+                <rect x="32" y="58" width="56" height="85" rx="10" fill="var(--ember-dark)"/>
+                <rect x="12" y="63" width="20" height="60" rx="6" fill="var(--ember-dark)"/>
+                <rect x="88" y="63" width="20" height="60" rx="6" fill="var(--ember-dark)"/>
+                <rect x="37" y="143" width="18" height="55" rx="5" fill="var(--dark-2)"/>
+                <rect x="65" y="143" width="18" height="55" rx="5" fill="var(--dark-2)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="char-info">
+          <div class="char-rank">Demon · Sister</div>
+          <h3 class="char-name">Nezuko Kamado</h3>
+          <p class="char-style">Blood Demon Art · Exploding Blood</p>
+          <p class="char-desc">Tanjiro's younger sister transformed into a demon who retained her humanity and fights to protect humans.</p>
+          <div class="char-stats">
+            <div class="stat-bar"><span>Power</span><div class="bar"><div class="fill fire-fill" style="--w:90%"></div></div></div>
+            <div class="stat-bar"><span>Regen</span><div class="bar"><div class="fill fire-fill" style="--w:99%"></div></div></div>
+            <div class="stat-bar"><span>Will</span><div class="bar"><div class="fill fire-fill" style="--w:100%"></div></div></div>
+          </div>
+          <div class="char-badge fire-badge">Demon Kind</div>
+        </div>
+      </div>
+
+      <!-- Zenitsu -->
+      <div class="char-card reveal-up delay-3" data-element="thunder">
+        <div class="char-card-bg"></div>
+        <div class="char-glow-ring thunder-ring"></div>
+        <div class="char-avatar">
+          <div class="char-avatar-art zenitsu-art">
+            <div class="char-silhouette">
+              <svg viewBox="0 0 120 200" class="char-svg">
+                <ellipse cx="60" cy="35" rx="23" ry="29" fill="#f5c842"/>
+                <rect x="31" y="59" width="58" height="88" rx="9" fill="#d4a017"/>
+                <rect x="11" y="64" width="20" height="65" rx="6" fill="#d4a017"/>
+                <rect x="89" y="64" width="20" height="65" rx="6" fill="#d4a017"/>
+                <rect x="36" y="147" width="19" height="53" rx="5" fill="var(--dark-2)"/>
+                <rect x="65" y="147" width="19" height="53" rx="5" fill="var(--dark-2)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="char-info">
+          <div class="char-rank">Demon Slayer</div>
+          <h3 class="char-name">Zenitsu Agatsuma</h3>
+          <p class="char-style">Thunder Breathing · Godspeed</p>
+          <p class="char-desc">Mastered only the first form, but executes it to perfection. Unleashes lightning speed while unconscious.</p>
+          <div class="char-stats">
+            <div class="stat-bar"><span>Speed</span><div class="bar"><div class="fill thunder-fill" style="--w:98%"></div></div></div>
+            <div class="stat-bar"><span>Reflex</span><div class="bar"><div class="fill thunder-fill" style="--w:96%"></div></div></div>
+            <div class="stat-bar"><span>Courage</span><div class="bar"><div class="fill thunder-fill" style="--w:40%"></div></div></div>
+          </div>
+          <div class="char-badge thunder-badge">Thunder</div>
+        </div>
+      </div>
+
+      <!-- Inosuke -->
+      <div class="char-card reveal-up delay-4" data-element="beast">
+        <div class="char-card-bg"></div>
+        <div class="char-glow-ring beast-ring"></div>
+        <div class="char-avatar">
+          <div class="char-avatar-art inosuke-art">
+            <div class="char-silhouette">
+              <svg viewBox="0 0 120 200" class="char-svg">
+                <ellipse cx="60" cy="32" rx="30" ry="28" fill="#7ec8a0"/>
+                <rect x="28" y="55" width="64" height="92" rx="7" fill="#5a9e7a"/>
+                <rect x="8" y="58" width="22" height="72" rx="6" fill="#5a9e7a"/>
+                <rect x="90" y="58" width="22" height="72" rx="6" fill="#5a9e7a"/>
+                <rect x="33" y="147" width="21" height="53" rx="5" fill="var(--dark-2)"/>
+                <rect x="66" y="147" width="21" height="53" rx="5" fill="var(--dark-2)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="char-info">
+          <div class="char-rank">Demon Slayer</div>
+          <h3 class="char-name">Inosuke Hashibira</h3>
+          <p class="char-style">Beast Breathing · Wild Fury</p>
+          <p class="char-desc">Raised by boars in the mountains. Created his own breathing style and wields dual serrated blades.</p>
+          <div class="char-stats">
+            <div class="stat-bar"><span>Strength</span><div class="bar"><div class="fill beast-fill" style="--w:94%"></div></div></div>
+            <div class="stat-bar"><span>Instinct</span><div class="bar"><div class="fill beast-fill" style="--w:100%"></div></div></div>
+            <div class="stat-bar"><span>Agility</span><div class="bar"><div class="fill beast-fill" style="--w:89%"></div></div></div>
+          </div>
+          <div class="char-badge beast-badge">Beast</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BREATHING STYLES ========== -->
+  <section id="breathing">
+    <div class="section-header reveal-up">
+      <span class="section-tag">呼吸法</span>
+      <h2>Breathing Styles</h2>
+      <p>Ancient techniques that push the human body beyond its limits</p>
+    </div>
+
+    <div class="breathing-gallery">
+      <div class="breath-card reveal-left" data-breath="water">
+        <div class="breath-orb">
+          <div class="orb-inner water-orb">
+            <div class="orb-ring"></div>
+            <span>水</span>
+          </div>
+        </div>
+        <div class="breath-info">
+          <h3>Water Breathing</h3>
+          <p class="breath-forms">11 Forms</p>
+          <p>Mimics the fluid nature of water — flexible, adaptive, overwhelming. The most widely-taught breathing style in the Corps.</p>
+          <ul class="form-list">
+            <li>1st Form — Water Surface Slash</li>
+            <li>2nd Form — Water Wheel</li>
+            <li>10th Form — Constant Flux</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="breath-card reveal-right" data-breath="flame">
+        <div class="breath-orb">
+          <div class="orb-inner flame-orb">
+            <div class="orb-ring"></div>
+            <span>炎</span>
+          </div>
+        </div>
+        <div class="breath-info">
+          <h3>Flame Breathing</h3>
+          <p class="breath-forms">9 Forms</p>
+          <p>Ferocious and explosive. Passed down through the Rengoku family lineage, it burns everything in its path to ash.</p>
+          <ul class="form-list">
+            <li>1st Form — Unknowing Fire</li>
+            <li>5th Form — Flame Tiger</li>
+            <li>9th Form — Rengoku</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="breath-card reveal-left" data-breath="thunder">
+        <div class="breath-orb">
+          <div class="orb-inner thunder-orb">
+            <div class="orb-ring"></div>
+            <span>雷</span>
+          </div>
+        </div>
+        <div class="breath-info">
+          <h3>Thunder Breathing</h3>
+          <p class="breath-forms">7 Forms</p>
+          <p>Pure speed, executed in a single decisive flash. The practitioner moves so fast they appear as lightning itself.</p>
+          <ul class="form-list">
+            <li>1st Form — Thunderclap & Flash</li>
+            <li>6th Form — Rumble & Flash</li>
+            <li>7th Form — Honoikazuchi no Kami</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="breath-card reveal-right" data-breath="sun">
+        <div class="breath-orb">
+          <div class="orb-inner sun-orb">
+            <div class="orb-ring"></div>
+            <span>日</span>
+          </div>
+        </div>
+        <div class="breath-info">
+          <h3>Sun Breathing</h3>
+          <p class="breath-forms">13 Forms</p>
+          <p>The original, all-encompassing breathing style from which all others are derived. The ultimate technique against demons.</p>
+          <ul class="form-list">
+            <li>1st Form — Dance</li>
+            <li>7th Form — Beneficent Radiance</li>
+            <li>13th Form — Kagura</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HASHIRA ========== -->
+  <section id="hashira">
+    <div class="section-header reveal-up">
+      <span class="section-tag">柱</span>
+      <h2>The Nine Hashira</h2>
+      <p>The nine most powerful demon slayers in the Corps</p>
+    </div>
+
+    <div class="hashira-grid">
+      <div class="hashira-card reveal-up delay-1">
+        <div class="hashira-icon flame-icon">炎</div>
+        <h4>Flame Hashira</h4>
+        <p>Kyojuro Rengoku</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-2">
+        <div class="hashira-icon water-icon">水</div>
+        <h4>Water Hashira</h4>
+        <p>Giyu Tomioka</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-3">
+        <div class="hashira-icon wind-icon">風</div>
+        <h4>Wind Hashira</h4>
+        <p>Sanemi Shinazugawa</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-4">
+        <div class="hashira-icon stone-icon">岩</div>
+        <h4>Stone Hashira</h4>
+        <p>Gyomei Himejima</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-1">
+        <div class="hashira-icon mist-icon">霞</div>
+        <h4>Mist Hashira</h4>
+        <p>Muichiro Tokito</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-2">
+        <div class="hashira-icon thunder-icon">雷</div>
+        <h4>Thunder Hashira</h4>
+        <p>Tengen Uzui</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-3">
+        <div class="hashira-icon love-icon">恋</div>
+        <h4>Love Hashira</h4>
+        <p>Mitsuri Kanroji</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-4">
+        <div class="hashira-icon serpent-icon">蛇</div>
+        <h4>Serpent Hashira</h4>
+        <p>Obanai Iguro</p>
+        <div class="hashira-glow"></div>
+      </div>
+      <div class="hashira-card reveal-up delay-1">
+        <div class="hashira-icon insect-icon">蟲</div>
+        <h4>Insect Hashira</h4>
+        <p>Shinobu Kocho</p>
+        <div class="hashira-glow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TIMELINE ========== -->
+  <section id="timeline">
+    <div class="section-header reveal-up">
+      <span class="section-tag">物語</span>
+      <h2>Battle Chronicle</h2>
+      <p>Key moments that shaped the war against demonkind</p>
+    </div>
+
+    <div class="timeline-track">
+      <div class="timeline-line"></div>
+
+      <div class="timeline-event reveal-left">
+        <div class="event-dot fire-dot"></div>
+        <div class="event-content">
+          <div class="event-arc">Arc I</div>
+          <h4>Final Selection</h4>
+          <p>Tanjiro survives the seven-day ordeal on Mt. Fujikasane, defeating the Hand Demon and earning his place among the Corps.</p>
+          <span class="event-tag">Origin</span>
+        </div>
+      </div>
+
+      <div class="timeline-event reveal-right">
+        <div class="event-dot water-dot"></div>
+        <div class="event-content">
+          <div class="event-arc">Arc II</div>
+          <h4>Natagumo Mountain</h4>
+          <p>Tanjiro, Zenitsu, and Inosuke face the Spider Family demon clan. The arrival of the Hashira changes everything.</p>
+          <span class="event-tag">Pivotal</span>
+        </div>
+      </div>
+
+      <div class="timeline-event reveal-left">
+        <div class="event-dot flame-dot"></div>
+        <div class="event-content">
+          <div class="event-arc">Arc III</div>
+          <h4>Mugen Train</h4>
+          <p>The Flame Hashira Rengoku faces Akaza, Upper Moon Three, in a legendary battle aboard the Infinity Train.</p>
+          <span class="event-tag">Legendary</span>
+        </div>
+      </div>
+
+      <div class="timeline-event reveal-right">
+        <div class="event-dot ember-dot"></div>
+        <div class="event-content">
+          <div class="event-arc">Arc IV</div>
+          <h4>Entertainment District</h4>
+          <p>Tengen Uzui leads the assault on Daki and Gyutaro — Upper Moon Six — in the dazzling Yoshiwara district.</p>
+          <span class="event-tag">Epic</span>
+        </div>
+      </div>
+
+      <div class="timeline-event reveal-left">
+        <div class="event-dot sun-dot"></div>
+        <div class="event-content">
+          <div class="event-arc">Final Arc</div>
+          <h4>Infinite Castle</h4>
+          <p>The Corps invades Muzan's fortress. Tanjiro awakens the Sun Breathing — the original art of the Hinokami Kagura.</p>
+          <span class="event-tag">Climax</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STATS ========== -->
+  <section id="stats">
+    <div class="section-header reveal-up">
+      <span class="section-tag">記録</span>
+      <h2>Corps Statistics</h2>
+      <p>The numbers behind humanity's last line of defense</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card reveal-up delay-1">
+        <div class="stat-number" data-target="12">0</div>
+        <div class="stat-unit">Kizuki</div>
+        <p>Upper and Lower Moon demons serving Muzan directly</p>
+        <div class="stat-orb fire-orb-s"></div>
+      </div>
+      <div class="stat-card reveal-up delay-2">
+        <div class="stat-number" data-target="9">0</div>
+        <div class="stat-unit">Hashira</div>
+        <p>Pillars of the Demon Slayer Corps, each a master of their style</p>
+        <div class="stat-orb water-orb-s"></div>
+      </div>
+      <div class="stat-card reveal-up delay-3">
+        <div class="stat-number" data-target="11">0</div>
+        <div class="stat-unit">Breathing Styles</div>
+        <p>Distinct forms derived from the original Sun Breathing technique</p>
+        <div class="stat-orb ember-orb-s"></div>
+      </div>
+      <div class="stat-card reveal-up delay-4">
+        <div class="stat-number" data-target="1000">0</div>
+        <div class="stat-unit">Years</div>
+        <p>The war against Muzan Kibutsuji has lasted over a millennium</p>
+        <div class="stat-orb moon-orb-s"></div>
+      </div>
+    </div>
+
+    <!-- Radar chart visual -->
+    <div class="power-chart reveal-up">
+      <h3>Power Balance</h3>
+      <div class="radar-container">
+        <svg viewBox="0 0 300 300" class="radar-svg">
+          <!-- Grid -->
+          <polygon points="150,30 270,112 222,250 78,250 30,112" fill="none" stroke="rgba(0,180,255,0.15)" stroke-width="1"/>
+          <polygon points="150,66 234,130 198,222 102,222 66,130" fill="none" stroke="rgba(0,180,255,0.12)" stroke-width="1"/>
+          <polygon points="150,102 198,148 174,194 126,194 102,148" fill="none" stroke="rgba(0,180,255,0.1)" stroke-width="1"/>
+          <!-- Axes -->
+          <line x1="150" y1="150" x2="150" y2="30" stroke="rgba(0,180,255,0.2)" stroke-width="1"/>
+          <line x1="150" y1="150" x2="270" y2="112" stroke="rgba(0,180,255,0.2)" stroke-width="1"/>
+          <line x1="150" y1="150" x2="222" y2="250" stroke="rgba(0,180,255,0.2)" stroke-width="1"/>
+          <line x1="150" y1="150" x2="78" y2="250" stroke="rgba(0,180,255,0.2)" stroke-width="1"/>
+          <line x1="150" y1="150" x2="30" y2="112" stroke="rgba(0,180,255,0.2)" stroke-width="1"/>
+          <!-- Tanjiro data -->
+          <polygon class="radar-data tanjiro-data" points="150,50 252,120 205,238 95,238 48,120" fill="rgba(0,180,255,0.15)" stroke="var(--blue)" stroke-width="2"/>
+          <!-- Labels -->
+          <text x="150" y="22" text-anchor="middle" fill="var(--moonlight)" font-size="11" font-family="Rajdhani">Strength</text>
+          <text x="285" y="116" text-anchor="start" fill="var(--moonlight)" font-size="11" font-family="Rajdhani">Speed</text>
+          <text x="230" y="265" text-anchor="middle" fill="var(--moonlight)" font-size="11" font-family="Rajdhani">Stamina</text>
+          <text x="70" y="265" text-anchor="middle" fill="var(--moonlight)" font-size="11" font-family="Rajdhani">Technique</text>
+          <text x="5" y="116" text-anchor="start" fill="var(--moonlight)" font-size="11" font-family="Rajdhani">Will</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== GALLERY ========== -->
+  <section id="gallery">
+    <div class="section-header reveal-up">
+      <span class="section-tag">画廊</span>
+      <h2>Battle Gallery</h2>
+      <p>Moments frozen in the eternal struggle</p>
+    </div>
+
+    <div class="gallery-mosaic">
+      <div class="gallery-item g-large reveal-up delay-1">
+        <div class="gallery-art art-1">
+          <div class="gallery-overlay">
+            <span>Total Concentration</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item g-tall reveal-up delay-2">
+        <div class="gallery-art art-2">
+          <div class="gallery-overlay">
+            <span>Water Wheel</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item reveal-up delay-3">
+        <div class="gallery-art art-3">
+          <div class="gallery-overlay">
+            <span>Hinokami Kagura</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item reveal-up delay-4">
+        <div class="gallery-art art-4">
+          <div class="gallery-overlay">
+            <span>Flame Pillar</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item g-wide reveal-up delay-1">
+        <div class="gallery-art art-5">
+          <div class="gallery-overlay">
+            <span>Thunderclap Flash</span>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-item reveal-up delay-2">
+        <div class="gallery-art art-6">
+          <div class="gallery-overlay">
+            <span>Night Eternal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer id="contact">
+    <div class="footer-bg">
+      <div class="footer-kanji-bg">鬼滅の刃</div>
+    </div>
+    <div class="footer-content">
+      <div class="footer-logo">
+        <div class="logo-mark">⚔</div>
+        <h3>DEMON SLAYER CORPS</h3>
+        <p>Protecting humanity since the Taisho era</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="#characters">Characters</a></li>
+            <li><a href="#breathing">Breathing Styles</a></li>
+            <li><a href="#hashira">Hashira</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Story</h5>
+          <ul>
+            <li><a href="#timeline">Timeline</a></li>
+            <li><a href="#stats">Statistics</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-quote">
+        <blockquote>
+          "Set your heart ablaze."
+          <cite>— Kyojuro Rengoku</cite>
+        </blockquote>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Fan tribute site · Kimetsu no Yaiba © Koyoharu Gotouge / Shueisha · Aniplex · ufotable</p>
+    </div>
+  </footer>
+
+  <script>
+/**
+ * DEMON SLAYER — KIMETSU NO YAIBA
+ * Main JavaScript: Animations, Particles, Interactions
+ */
+
+/* =====================================================
+   LOADING SCREEN
+   ===================================================== */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.classList.add('hidden');
+    // Trigger hero reveal after load
+    document.querySelectorAll('#hero .reveal-up').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), 200 + i * 150);
+    });
+  }, 2400);
+});
+
+/* =====================================================
+   CUSTOM CURSOR
+   ===================================================== */
+const cursor = document.getElementById('cursor-glow');
+let mouseX = 0, mouseY = 0;
+let curX = 0, curY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+function animateCursor() {
+  curX += (mouseX - curX) * 0.15;
+  curY += (mouseY - curY) * 0.15;
+  cursor.style.left = curX + 'px';
+  cursor.style.top  = curY + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .char-card, .breath-card, .hashira-card, .gallery-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(3)';
+    cursor.style.opacity = '0.5';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursor.style.opacity = '1';
+  });
+});
+
+/* =====================================================
+   NAVIGATION
+   ===================================================== */
+const navbar  = document.getElementById('navbar');
+const navToggle = document.getElementById('navToggle');
+const navLinks  = document.querySelector('.nav-links');
+
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+navToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('open');
+});
+
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', () => navLinks.classList.remove('open'));
+});
+
+/* =====================================================
+   HERO PARALLAX
+   ===================================================== */
+const heroBg = document.getElementById('heroBg');
+
+document.addEventListener('mousemove', e => {
+  if (!heroBg) return;
+  const xShift = (e.clientX / window.innerWidth - 0.5) * 30;
+  const yShift = (e.clientY / window.innerHeight - 0.5) * 20;
+  heroBg.style.transform = `translate(${xShift}px, ${yShift}px)`;
+});
+
+/* =====================================================
+   PARTICLE CANVAS
+   ===================================================== */
+const canvas = document.getElementById('particleCanvas');
+const ctx    = canvas.getContext('2d');
+
+let W = canvas.width  = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+class Particle {
+  constructor() { this.reset(); }
+
+  reset() {
+    this.x    = Math.random() * W;
+    this.y    = Math.random() * H;
+    this.size = Math.random() * 2.5 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = Math.random() * -0.6 - 0.1;
+    this.opacity = Math.random() * 0.6 + 0.1;
+    this.life  = 0;
+    this.maxLife = Math.random() * 300 + 150;
+
+    // Color: mix of blue and fire based on position
+    const t = Math.random();
+    if (t < 0.5) {
+      this.color = `rgba(0, ${140 + Math.random()*100|0}, 255, `;
+    } else if (t < 0.75) {
+      this.color = `rgba(255, ${60 + Math.random()*80|0}, 0, `;
+    } else {
+      this.color = `rgba(255, ${180 + Math.random()*60|0}, 50, `;
+    }
+  }
+
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.life++;
+    if (this.life > this.maxLife || this.y < -10) this.reset();
+  }
+
+  draw() {
+    const alpha = Math.sin((this.life / this.maxLife) * Math.PI) * this.opacity;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.color + alpha + ')';
+    ctx.fill();
+  }
+}
+
+const PARTICLE_COUNT = 120;
+const particles = Array.from({ length: PARTICLE_COUNT }, () => new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* =====================================================
+   FLOATING EMBERS
+   ===================================================== */
+function spawnEmber() {
+  const container = document.getElementById('emberContainer');
+  const ember = document.createElement('div');
+  ember.classList.add('ember');
+
+  const x = Math.random() * 100;
+  const duration = Math.random() * 8 + 5;
+  const delay    = Math.random() * 2;
+  const drift    = (Math.random() - 0.5) * 100;
+  const size     = Math.random() * 4 + 1;
+
+  const isBlue = Math.random() > 0.5;
+  ember.style.cssText = `
+    left: ${x}%;
+    width: ${size}px;
+    height: ${size}px;
+    background: ${isBlue
+      ? `radial-gradient(circle, #4dd9ff, #0066cc)`
+      : `radial-gradient(circle, #ffb347, #ff4500)`};
+    box-shadow: 0 0 ${size * 3}px ${isBlue ? '#00b4ff' : '#ff6a00'};
+    --drift: ${drift}px;
+    animation-duration: ${duration}s;
+    animation-delay: ${delay}s;
+    animation-name: emberRise;
+  `;
+
+  container.appendChild(ember);
+  setTimeout(() => ember.remove(), (duration + delay) * 1000);
+}
+
+setInterval(spawnEmber, 300);
+
+/* =====================================================
+   SCROLL REVEAL
+   ===================================================== */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right').forEach(el => {
+  // Skip hero elements (handled by loader)
+  if (!el.closest('#hero')) revealObserver.observe(el);
+});
+
+/* =====================================================
+   STAT BAR ANIMATION (trigger on scroll)
+   ===================================================== */
+const statObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.char-card').forEach(card => statObserver.observe(card));
+
+/* =====================================================
+   ANIMATED COUNTER
+   ===================================================== */
+function animateCounter(el, target, duration = 1800) {
+  let start = 0;
+  const startTime = performance.now();
+
+  const update = (time) => {
+    const elapsed = time - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(start + (target - start) * eased);
+    el.textContent = current.toLocaleString();
+    if (progress < 1) requestAnimationFrame(update);
+  };
+
+  requestAnimationFrame(update);
+}
+
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const target = parseInt(entry.target.dataset.target);
+      animateCounter(entry.target, target);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.4 });
+
+document.querySelectorAll('.stat-number[data-target]').forEach(el => counterObserver.observe(el));
+
+/* =====================================================
+   BREATHING CARD WAVE EFFECT
+   ===================================================== */
+document.querySelectorAll('.breath-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 8;
+    card.style.transform = `perspective(1000px) rotateY(${x}deg) rotateX(${-y}deg) scale(1.01)`;
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(1000px) rotateY(0) rotateX(0) scale(1)';
+  });
+});
+
+/* =====================================================
+   CHARACTER CARD 3D TILT
+   ===================================================== */
+document.querySelectorAll('.char-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
+    card.style.transform = `perspective(1200px) rotateY(${x}deg) rotateX(${-y}deg) translateY(-8px)`;
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(1200px) rotateY(0) rotateX(0) translateY(0)';
+  });
+});
+
+/* =====================================================
+   HASHIRA CARD COLOR GLOW EFFECT
+   ===================================================== */
+const hashiraColors = {
+  'flame-icon':   'rgba(255,80,0,0.15)',
+  'water-icon':   'rgba(0,180,255,0.15)',
+  'wind-icon':    'rgba(150,220,150,0.15)',
+  'stone-icon':   'rgba(150,130,100,0.15)',
+  'mist-icon':    'rgba(160,210,240,0.15)',
+  'thunder-icon': 'rgba(245,200,66,0.15)',
+  'love-icon':    'rgba(255,120,160,0.15)',
+  'serpent-icon': 'rgba(100,200,150,0.15)',
+  'insect-icon':  'rgba(180,160,255,0.15)',
+};
+
+document.querySelectorAll('.hashira-card').forEach(card => {
+  const iconEl = card.querySelector('.hashira-icon');
+  const glowEl = card.querySelector('.hashira-glow');
+  const cls = [...iconEl.classList].find(c => c.endsWith('-icon'));
+  const color = hashiraColors[cls] || 'rgba(0,180,255,0.1)';
+
+  card.addEventListener('mouseenter', () => {
+    glowEl.style.background = `radial-gradient(circle at center, ${color} 0%, transparent 70%)`;
+    glowEl.style.opacity = '1';
+  });
+
+  card.addEventListener('mouseleave', () => {
+    glowEl.style.opacity = '0';
+  });
+});
+
+/* =====================================================
+   BREATHING SECTION — ORB MOUSE TRACKING GLOW
+   ===================================================== */
+document.querySelectorAll('.orb-inner').forEach(orb => {
+  orb.addEventListener('mousemove', e => {
+    const rect = orb.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+    const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+    orb.style.background = orb.style.background.replace(/circle at [\d.]+% [\d.]+%/, `circle at ${x}% ${y}%`);
+  });
+});
+
+/* =====================================================
+   GALLERY CLICK LIGHTBOX (SIMPLE)
+   ===================================================== */
+document.querySelectorAll('.gallery-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const label = item.querySelector('.gallery-overlay span')?.textContent || '';
+    flashEffect(label);
+  });
+});
+
+function flashEffect(label) {
+  const flash = document.createElement('div');
+  flash.style.cssText = `
+    position: fixed; inset: 0; z-index: 5000;
+    background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px);
+    cursor: none;
+  `;
+
+  const inner = document.createElement('div');
+  inner.style.cssText = `
+    text-align: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #4dd9ff, #ff4500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fadeInUp 0.4s ease forwards;
+    padding: 3rem;
+    border: 1px solid rgba(0,180,255,0.2);
+    border-radius: 12px;
+    backdrop-filter: blur(20px);
+    background-color: rgba(5,8,16,0.8);
+  `;
+  inner.innerHTML = `<div style="color:rgba(0,180,255,0.6);font-size:0.7rem;letter-spacing:0.4em;font-family:Rajdhani,sans-serif;-webkit-text-fill-color:initial;margin-bottom:1rem;">BATTLE MOMENT</div>
+  <div>${label}</div>
+  <div style="color:rgba(255,255,255,0.3);font-size:0.75rem;font-family:Rajdhani,sans-serif;-webkit-text-fill-color:initial;margin-top:1.5rem;letter-spacing:0.2em;">CLICK TO CLOSE</div>`;
+
+  flash.appendChild(inner);
+  document.body.appendChild(flash);
+
+  flash.addEventListener('click', () => {
+    flash.style.opacity = '0';
+    flash.style.transition = 'opacity 0.3s';
+    setTimeout(() => flash.remove(), 300);
+  });
+}
+
+/* =====================================================
+   SMOOTH SCROLL PROGRESS INDICATOR
+   ===================================================== */
+function createScrollProgress() {
+  const prog = document.createElement('div');
+  prog.style.cssText = `
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, #00b4ff, #ff4500, #ffd700);
+    z-index: 9999;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px rgba(0,180,255,0.5);
+  `;
+  document.body.prepend(prog);
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = `${(scrolled / total * 100).toFixed(1)}%`;
+  });
+}
+createScrollProgress();
+
+/* =====================================================
+   SECTION ACTIVE NAV HIGHLIGHT
+   ===================================================== */
+const sections = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.nav-links a');
+
+const sectionObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      links.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + entry.target.id) {
+          link.classList.add('active');
+        }
+      });
+    }
+  });
+}, { threshold: 0.4 });
+
+sections.forEach(s => sectionObserver.observe(s));
+
+/* =====================================================
+   WATER WAVE EFFECT ON BREATHING SECTION
+   ===================================================== */
+function createWaveEffect() {
+  const breathSection = document.getElementById('breathing');
+  if (!breathSection) return;
+
+  const wave = document.createElement('div');
+  wave.style.cssText = `
+    position: absolute;
+    inset: 0;
+    background: 
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 4px,
+        rgba(0,180,255,0.02) 4px,
+        rgba(0,180,255,0.02) 8px
+      );
+    pointer-events: none;
+    z-index: 0;
+  `;
+  breathSection.style.position = 'relative';
+  breathSection.prepend(wave);
+}
+createWaveEffect();
+
+/* =====================================================
+   HERO SECTION MOUSE REACTIVE GLOW
+   ===================================================== */
+const heroSection = document.getElementById('hero');
+
+heroSection.addEventListener('mousemove', e => {
+  const rect = heroSection.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  const xPct = (x / rect.width * 100).toFixed(1);
+  const yPct = (y / rect.height * 100).toFixed(1);
+
+  const heroBg = document.getElementById('heroBg');
+  if (heroBg) {
+    heroBg.style.background = `
+      radial-gradient(ellipse at ${xPct}% ${yPct}%, rgba(255,69,0,0.07) 0%, transparent 45%),
+      radial-gradient(ellipse at ${100 - xPct}% ${100 - yPct}%, rgba(0,180,255,0.07) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 50%, rgba(13,27,62,0.5) 0%, #050810 80%)
+    `;
+  }
+});
+
+/* =====================================================
+   TIMELINE PROGRESS ANIMATION
+   ===================================================== */
+const timelineLine = document.querySelector('.timeline-line');
+if (timelineLine) {
+  const lineObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        timelineLine.style.background = 'linear-gradient(to bottom, transparent, #00b4ff, #ff4500, #ffd700, transparent)';
+        timelineLine.style.opacity = '0.6';
+      }
+    });
+  }, { threshold: 0.1 });
+  lineObserver.observe(timelineLine);
+}
+
+/* =====================================================
+   KANJI FLOATING ANIMATION (Footer)
+   ===================================================== */
+const footerKanji = document.querySelector('.footer-kanji-bg');
+if (footerKanji) {
+  let angle = 0;
+  function animateKanji() {
+    angle += 0.002;
+    const y = Math.sin(angle) * 10;
+    footerKanji.style.transform = `translateY(${y}px)`;
+    requestAnimationFrame(animateKanji);
+  }
+  animateKanji();
+}
+
+/* =====================================================
+   ENERGY WAVE BEHIND HERO TITLE
+   ===================================================== */
+function createEnergyWave() {
+  const heroContent = document.querySelector('.hero-content');
+  if (!heroContent) return;
+
+  const wave = document.createElement('div');
+  wave.style.cssText = `
+    position: absolute;
+    inset: -80px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+      rgba(0,180,255,0.06) 0%,
+      rgba(255,69,0,0.04) 40%,
+      transparent 70%
+    );
+    animation: breathPulse 4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
+  `;
+  heroContent.style.position = 'relative';
+  heroContent.appendChild(wave);
+}
+createEnergyWave();
+
+console.log('%c 鬼滅の刃 DEMON SLAYER ', 'background: linear-gradient(135deg,#00b4ff,#ff4500); color: white; font-size: 16px; padding: 8px 16px; font-family: serif;');
+console.log('%c Set your heart ablaze. — Kyojuro Rengoku', 'color: #ffb347; font-style: italic;');
+
+</script>
+</body>
+</html>
